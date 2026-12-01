@@ -1,0 +1,43 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 21,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "makefiles",
+            "binaryDir": "${sourceDir}/build",
+            "displayName": "Makefiles",
+            "description": "Makefiles!",
+            "generator": "Unix Makefiles",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "vs2026",
+            "binaryDir": "${sourceDir}/build",
+            "displayName": "VS2026",
+            "description": "Visual Studio 2026 Solution",
+            "generator": "Visual Studio 18 2026",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+            }
+        }
+
+    ],
+    "buildPresets": [
+        {
+            "name": "makefiles",
+            "configurePreset": "makefiles",
+            "configuration": "Release"
+        },
+        {
+            "name": "vs2026",
+            "configurePreset": "vs2026",
+            "configuration": "RelWithDebInfo"
+        }
+    ]
+}
