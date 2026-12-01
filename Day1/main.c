@@ -3,16 +3,16 @@
 #include "../common/view.h"
 #include "../common/intparse.h"
 
-static uint16_t counts[1000] = {0, UINT16_MAX};
-
 int main(int argc, char** argv)
 {
     mmap_file file = mmap_file_open_ro("input.txt");
     const int fileSize = (int)(file.size);
     DEBUGLOG("file size = %d\n", fileSize);
 
+    uint16_t counts[1000] = {0, UINT16_MAX};
+
     // part 1
-    const chartype* data = file.data;
+    const chartype* const data = file.data;
     int idx = 0;
     while (true)
     {
@@ -34,15 +34,15 @@ done:
         if (!counts[i])
             continue;
 
-        if (counts[i] >= counts[max3])
+        if (counts[i] > counts[max3])
         {
-            if (counts[i] >= counts[max1])
+            if (counts[i] > counts[max1])
             {
                 max3 = max2;
                 max2 = max1;
                 max1 = i;
             }
-            else if (counts[i] >= counts[max2])
+            else if (counts[i] > counts[max2])
             {
                 max3 = max2;
                 max2 = i;
@@ -53,15 +53,15 @@ done:
             }
         }
 
-        if (counts[i] <= counts[min3])
+        if (counts[i] < counts[min3])
         {
-            if (counts[i] <= counts[min1])
+            if (counts[i] < counts[min1])
             {
                 min3 = min2;
                 min2 = min1;
                 min1 = i;
             }
-            else if (counts[i] <= counts[min2])
+            else if (counts[i] < counts[min2])
             {
                 min3 = min2;
                 min2 = i;
