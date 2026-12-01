@@ -16,9 +16,9 @@ int main(int argc, char** argv)
     int idx = 0;
     while (true)
     {
-        int num = 0;
-        PARSEINT(num, data, idx);
+        uint32_t num = (data[idx] - '0') * 100 + (data[idx+1] - '0') * 10 + (data[idx+2] - '0');
         ++counts[num];
+        idx += 3;
         do
         {
             if (++idx >= fileSize)
@@ -34,36 +34,42 @@ done:
         if (!counts[i])
             continue;
 
-        if (counts[i] >= counts[max1])
+        if (counts[i] >= counts[max3])
         {
-            max3 = max2;
-            max2 = max1;
-            max1 = i;
-        }
-        else if (counts[i] >= counts[max2])
-        {
-            max3 = max2;
-            max2 = i;
-        }
-        else if (counts[i] >= counts[max3])
-        {
-            max3 = i;
+            if (counts[i] >= counts[max1])
+            {
+                max3 = max2;
+                max2 = max1;
+                max1 = i;
+            }
+            else if (counts[i] >= counts[max2])
+            {
+                max3 = max2;
+                max2 = i;
+            }
+            else
+            {
+                max3 = i;
+            }
         }
 
-        if (counts[i] <= counts[min1])
+        if (counts[i] <= counts[min3])
         {
-            min3 = min2;
-            min2 = min1;
-            min1 = i;
-        }
-        else if (counts[i] <= counts[min2])
-        {
-            min3 = min2;
-            min2 = i;
-        }
-        else if (counts[i] <= counts[min3])
-        {
-            min3 = i;
+            if (counts[i] <= counts[min1])
+            {
+                min3 = min2;
+                min2 = min1;
+                min1 = i;
+            }
+            else if (counts[i] <= counts[min2])
+            {
+                min3 = min2;
+                min2 = i;
+            }
+            else
+            {
+                min3 = i;
+            }
         }
     }
 
