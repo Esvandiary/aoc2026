@@ -16,7 +16,7 @@ int main(int argc, char** argv)
     int idx = 0;
     while (true)
     {
-        uint32_t num = (data[idx] - '0') * 100 + (data[idx+1] - '0') * 10 + (data[idx+2] - '0');
+        uint32_t num = (data[idx] & 0xF) * 100 + (data[idx+1] & 0xF) * 10 + (data[idx+2] & 0xF);
         ++counts[num];
         idx += 3;
         do
