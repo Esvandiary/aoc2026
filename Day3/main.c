@@ -4,7 +4,7 @@
 #include "../common/print.h"
 #include "../common/view.h"
 
-#define IS_POPULATED(x, y) (data[(y)*ll + (x)] & 1)
+#define IS_POPULATED(x, y) (data[(y)*ll + (x)] == '#')
 
 int main(int argc, char** argv)
 {
