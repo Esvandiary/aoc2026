@@ -41,14 +41,16 @@ int main(int argc, char** argv)
                     ++result1;
             }
 
+            if (x == 0)
+                continue;
             for (int l = 2; l < sl - y; ++l)
             {
                 DEBUGLOG("P2 checking (%d,%d) @ %d\n", x, y, l);
-                for (int dx = 1; dx < l; ++dx)
+                const int xmin = MAX(1, l-x);
+                const int xmax = MIN(l, sl-x);
+                for (int dx = xmin; dx < xmax; ++dx)
                 {
                     const int dy = l-dx;
-                    if (x-dy < 0 || x+dx >= sl)
-                        continue;
                     DEBUGLOG("    dx=%d dy=%d: (%d,%d) (%d,%d) (%d,%d) (%d,%d)\n", dx, dy, x, y, x+dx, y+dy, x+dx-dy, y+l, x-dy, y+dx);
                     if (IS_POPULATED(x+dx, y+dy) && IS_POPULATED(x+dx-dy, y+l) && IS_POPULATED(x-dy, y+dx))
                         ++result2;
