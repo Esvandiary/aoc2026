@@ -1,0 +1,60 @@
+// #define ENABLE_DEBUGLOG
+
+#include "../common/mmap.h"
+#include "../common/print.h"
+#include "../common/view.h"
+
+#define IS_POPULATED(x, y) (data[(y)*ll + (x)] & 1)
+
+int main(int argc, char** argv)
+{
+    mmap_file file = mmap_file_open_ro("input.txt");
+    const int fileSize = (int)(file.size);
+
+    const chartype* const data = file.data;
+
+    int sl, ll;
+
+    for (int i = 0; i < fileSize; ++i)
+    {
+        if (data[i] < 32)
+        {
+            sl = i;
+            while (data[++i] < 32);
+            ll = i;
+            break;
+        }
+    }
+
+    uint64_t result1 = 0, result2 = 0;
+
+    for (int y = 0; y < sl - 1; ++y)
+    {
+        for (int x = 0; x < sl - 1; ++x)
+        {
+            for (int l = 1; l < sl - y && l < sl - x; ++l)
+            {
+                DEBUGLOG("checking (%d,%d) @ %d\n", x, y, l);
+                if (IS_POPULATED(x,y) && IS_POPULATED(x+l, y) && IS_POPULATED(x,y+l) && IS_POPULATED(x+l,y+l))
+                    ++result1;
+
+                if (l == 1)
+                    continue;
+                for (int dx = 1; dx < l; ++dx)
+                {
+                    const int dy = l-dx;
+                    DEBUGLOG("    checking dx=%d dy=%d: (%d,%d) (%d,%d) (%d,%d) (%d,%d)\n", dx, dy, x+dx, y, x+l, y+dx, x+l-dx, y+l, x, y+l-dx);
+                    if (IS_POPULATED(x+dx, y) && IS_POPULATED(x+l, y+dx) && IS_POPULATED(x+l-dx, y+l) && IS_POPULATED(x, y+l-dx))
+                        ++result2;
+                }
+            }
+        }
+    }
+
+    result2 += result1;
+
+    print_uint64(result1);
+    print_uint64(result2);
+
+    return 0;
+}
