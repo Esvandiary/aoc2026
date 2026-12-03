@@ -32,19 +32,25 @@ int main(int argc, char** argv)
     {
         for (int x = 0; x < sl - 1; ++x)
         {
+            if (!IS_POPULATED(x,y))
+                continue;
+
             for (int l = 1; l < sl - y && l < sl - x; ++l)
             {
-                DEBUGLOG("checking (%d,%d) @ %d\n", x, y, l);
-                if (IS_POPULATED(x,y) && IS_POPULATED(x+l, y) && IS_POPULATED(x,y+l) && IS_POPULATED(x+l,y+l))
+                if (IS_POPULATED(x+l, y) && IS_POPULATED(x,y+l) && IS_POPULATED(x+l,y+l))
                     ++result1;
+            }
 
-                if (l == 1)
-                    continue;
+            for (int l = 2; l < sl - y; ++l)
+            {
+                DEBUGLOG("P2 checking (%d,%d) @ %d\n", x, y, l);
                 for (int dx = 1; dx < l; ++dx)
                 {
                     const int dy = l-dx;
-                    DEBUGLOG("    checking dx=%d dy=%d: (%d,%d) (%d,%d) (%d,%d) (%d,%d)\n", dx, dy, x+dx, y, x+l, y+dx, x+l-dx, y+l, x, y+l-dx);
-                    if (IS_POPULATED(x+dx, y) && IS_POPULATED(x+l, y+dx) && IS_POPULATED(x+l-dx, y+l) && IS_POPULATED(x, y+l-dx))
+                    if (x-dy < 0 || x+dx >= sl)
+                        continue;
+                    DEBUGLOG("    dx=%d dy=%d: (%d,%d) (%d,%d) (%d,%d) (%d,%d)\n", dx, dy, x, y, x+dx, y+dy, x+dx-dy, y+l, x-dy, y+dx);
+                    if (IS_POPULATED(x+dx, y+dy) && IS_POPULATED(x+dx-dy, y+l) && IS_POPULATED(x-dy, y+dx))
                         ++result2;
                 }
             }
