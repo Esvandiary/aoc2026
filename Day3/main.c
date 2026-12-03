@@ -4,6 +4,7 @@
 #include "../common/print.h"
 #include "../common/view.h"
 
+#include <stdalign.h>
 #include <threads.h>
 
 #define IS_POPULATED(x, y) (data[(y)*ll + (x)] == '#')
@@ -11,7 +12,7 @@
 
 typedef struct thinfo
 {
-    const chartype* data;
+    _Alignas(64) const chartype* data;
     int sl;
     int ll;
     int starty;
@@ -93,7 +94,7 @@ int main(int argc, char** argv)
     thrd_t threads[NUM_THREADS];
     thinfo infos[NUM_THREADS];
 
-    int slice_size = sl / NUM_THREADS;
+    int slice_size = (sl / NUM_THREADS);
     for (int i = 0; i < NUM_THREADS; ++i)
     {
         const int yend = (i == NUM_THREADS-1) ? sl - 1 : (i+1)*slice_size;
