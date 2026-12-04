@@ -12,18 +12,20 @@
 typedef struct thinfo
 {
     _Alignas(64) const chartype* data;
-    int startidx;
-    int endidx;
-    uint64_t result1;
-    uint64_t result2;
-    atomic_bool* found;
+    int p1startidx;
+    int p1endidx;
+    int p2offset;
+    int p2size;
+    atomic_ulong result1;
+    atomic_ulong result2;
+    atomic_int* found;
 } thinfo;
 
-static int thrun(thinfo* info)
+static int thrunp1(thinfo* info)
 {
     const chartype* const data = info->data;
-    int idx = info->startidx;
-    const int endidx = info->endidx;
+    int idx = info->p1startidx;
+    const int endidx = info->p1endidx;
     uint64_t result1 = 0;
     while (idx < endidx)
     {
@@ -106,10 +108,10 @@ static int thrun(thinfo* info)
 static int thrunp2(thinfo* info)
 {
     const chartype* const data = info->data;
-    const int offset = info->startidx;
-    const int ll = info->endidx;
+    const int offset = info->p2offset;
+    const int ll = info->p2size;
 
-    for (int sqlen = 2 + offset; !(*info->found) && sqlen <= ll; sqlen += NUM_THREADS)
+    for (int sqlen = 2 + offset; *info->found == -1 && sqlen <= ll; sqlen += NUM_THREADS)
     {
         DEBUGLOG("    # checking sqlen %d against ll %d\n", sqlen, ll);
         chartype lipop[4096] = {0};
@@ -139,7 +141,7 @@ static int thrunp2(thinfo* info)
 #endif
 
         info->result2 = sqlen;
-        *info->found = true;
+        *info->found = offset;
         return 0;
 
     nextsqlen:
@@ -148,6 +150,12 @@ static int thrunp2(thinfo* info)
     }
 
     return 1;
+}
+
+static int thrun(thinfo* info)
+{
+    thrunp1(info);
+    thrunp2(info);
 }
 
 int main(int argc, char** argv)
@@ -164,7 +172,7 @@ int main(int argc, char** argv)
     thinfo infos[NUM_THREADS];
 
     int lastidx = 0;
-    atomic_bool found = false;
+    atomic_int found = -1;
     for (int i = 0; i < NUM_THREADS; ++i)
     {
         int cut;
@@ -181,29 +189,18 @@ int main(int argc, char** argv)
                 ++cut;
         }
 
-        infos[i] = (thinfo){data, lastidx, cut, 0, 0, &found};
+        infos[i] = (thinfo){data, lastidx, cut, i, fileSize, 0, 0, &found};
         lastidx = cut;
     }
 
     for (int i = 0; i < NUM_THREADS; ++i)
         thrd_create(threads + i, (thrd_start_t)thrun, infos + i);
-    for (int i = 0; i < NUM_THREADS; ++i)
-    {
-        thrd_join(threads[i], NULL);
-        result1 += infos[i].result1;
-    }
 
+    while (found == -1);
     for (int i = 0; i < NUM_THREADS; ++i)
-    {
-        infos[i].startidx = i;
-        infos[i].endidx = fileSize;
-        thrd_create(threads + i, (thrd_start_t)thrunp2, infos + i);
-    }
-    for (int i = 0; i < NUM_THREADS; ++i)
-    {
-        thrd_join(threads[i], NULL);
-        result2 += infos[i].result2;
-    }
+        result1 += infos[i].result1;
+
+    result2 = infos[found].result2;
 
     print_uint64(result1);
     print_uint64(result2);
