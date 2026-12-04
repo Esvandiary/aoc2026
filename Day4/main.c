@@ -105,16 +105,18 @@ static int thrunp1(thinfo* info)
     return 0;
 }
 
+#define MAXP2 2048
 static int thrunp2(thinfo* info)
 {
     const chartype* const data = info->data;
     const int offset = info->p2offset;
     const int ll = info->p2size;
+    const int maxsqlen = MIN(ll, MAXP2);
 
-    for (int sqlen = 2 + offset; *info->found == -1 && sqlen <= ll; sqlen += NUM_THREADS)
+    for (int sqlen = 2 + offset; *info->found == -1 && sqlen <= maxsqlen; sqlen += NUM_THREADS)
     {
         DEBUGLOG("    # checking sqlen %d against ll %d\n", sqlen, ll);
-        chartype lipop[4096] = {0};
+        chartype lipop[MAXP2] = {0};
         int i, chi;
         for (i = 0, chi = 0; chi < ll; ++chi)
         {
@@ -197,10 +199,13 @@ int main(int argc, char** argv)
         thrd_create(threads + i, (thrd_start_t)thrun, infos + i);
 
     while (found == -1);
-    for (int i = 0; i < NUM_THREADS; ++i)
-        result1 += infos[i].result1;
-
     result2 = infos[found].result2;
+
+    for (int i = 0; i < NUM_THREADS; ++i)
+    {
+        while (!infos[i].result1);
+        result1 += infos[i].result1;
+    }
 
     print_uint64(result1);
     print_uint64(result2);
