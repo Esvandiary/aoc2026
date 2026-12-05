@@ -6,6 +6,7 @@
 #include "../common/view.h"
 #include "../common/stopwatch.h"
 
+#include <stdalign.h>
 #include <stdatomic.h>
 #include <threads.h>
 
@@ -101,19 +102,19 @@ static void performp2(state* state, int pc, int value)
 
 typedef struct mtstate
 {
-    state* state;
-    int i;
+    _Alignas(64) state* state;
+    int value;
+    thrd_t thread;
 } mtstate;
 
 static void runp2_mt(mtstate* mts)
 {
-    performp2(mts->state, 1, mts->i);
+    performp2(mts->state, 1, mts->value);
 }
 
-static void performp2_mt(state* state, int pc, int value)
+static void performp2_mt(state* state, int value)
 {
-    thrd_t threads[32];
-    mtstate mtstates[32];
+    mtstate mtstates[32] = {0};
 
     for (int i = 0; i < state->numbuttons; ++i)
     {
@@ -123,11 +124,19 @@ static void performp2_mt(state* state, int pc, int value)
         state->p2reachable[newvalue] = true;
 
         mtstates[i] = (mtstate){state, newvalue};
-        thrd_create(threads + i, (thrd_start_t)runp2_mt, mtstates + i);
     }
 
     for (int i = 0; i < state->numbuttons; ++i)
-        thrd_join(threads[i], NULL);
+    {
+        if (mtstates[i].state)
+            thrd_create(&mtstates[i].thread, (thrd_start_t)runp2_mt, mtstates + i);
+    }
+
+    for (int i = 0; i < state->numbuttons; ++i)
+    {
+        if (mtstates[i].state)
+            thrd_join(mtstates[i].thread, NULL);
+    }
 }
 
 int main(int argc, char** argv)
@@ -219,7 +228,7 @@ int main(int argc, char** argv)
     print_uint64(result1);
 
     DSTOPWATCH_START(p2);
-    performp2_mt(&state, 0, 0);
+    performp2_mt(&state, 0);
     DSTOPWATCH_END(p2);
     DSTOPWATCH_PRINT(p2);
 
