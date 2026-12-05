@@ -6,6 +6,7 @@
 #include "../common/view.h"
 #include "../common/stopwatch.h"
 
+#include <stdatomic.h>
 #include <threads.h>
 
 typedef enum op
@@ -30,7 +31,7 @@ typedef struct state
     const button* buttons;
     int numbuttons;
     bool* p1reachable;
-    bool* p2reachable;
+    atomic_bool* p2reachable;
 } state;
 
 static inline FORCEINLINE int apply(int value, const button* btn)
@@ -193,7 +194,7 @@ int main(int argc, char** argv)
     }
 
     bool p1reachable[1000] = {true};
-    bool p2reachable[10000] = {true};
+    atomic_bool p2reachable[10000] = {true};
     state state = {buttons, numbuttons, p1reachable, p2reachable};
 
     DSTOPWATCH_START(p1);
