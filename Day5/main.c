@@ -107,9 +107,7 @@ typedef struct mtstate
 
 static void runp2_mt(mtstate* mts)
 {
-    int newvalue = apply(0, mts->state->buttons + mts->i);
-    mts->state->p2reachable[newvalue] = true;
-    performp2(mts->state, 1, newvalue);
+    performp2(mts->state, 1, mts->i);
 }
 
 static void performp2_mt(state* state, int pc, int value)
@@ -119,7 +117,12 @@ static void performp2_mt(state* state, int pc, int value)
 
     for (int i = 0; i < state->numbuttons; ++i)
     {
-        mtstates[i] = (mtstate){state, i};
+        int newvalue = apply(0, state->buttons + i);
+        if (newvalue >= 10000 || state->p2reachable[newvalue])
+            continue;
+        state->p2reachable[newvalue] = true;
+
+        mtstates[i] = (mtstate){state, newvalue};
         thrd_create(threads + i, (thrd_start_t)runp2_mt, mtstates + i);
     }
 
