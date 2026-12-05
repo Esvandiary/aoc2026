@@ -1,8 +1,12 @@
 // #define ENABLE_DEBUGLOG
+// #define ENABLE_DSTOPWATCH
 
 #include "../common/mmap.h"
 #include "../common/print.h"
 #include "../common/view.h"
+#include "../common/stopwatch.h"
+
+#include <threads.h>
 
 typedef enum op
 {
@@ -94,6 +98,34 @@ static void performp2(state* state, int pc, int value)
     }
 }
 
+typedef struct mtstate
+{
+    state* state;
+    int i;
+} mtstate;
+
+static void runp2_mt(mtstate* mts)
+{
+    int newvalue = apply(0, mts->state->buttons + mts->i);
+    mts->state->p2reachable[newvalue] = true;
+    performp2(mts->state, 1, newvalue);
+}
+
+static void performp2_mt(state* state, int pc, int value)
+{
+    thrd_t threads[32];
+    mtstate mtstates[32];
+
+    for (int i = 0; i < state->numbuttons; ++i)
+    {
+        mtstates[i] = (mtstate){state, i};
+        thrd_create(threads + i, (thrd_start_t)runp2_mt, mtstates + i);
+    }
+
+    for (int i = 0; i < state->numbuttons; ++i)
+        thrd_join(threads[i], NULL);
+}
+
 int main(int argc, char** argv)
 {
     mmap_file file = mmap_file_open_ro("input.txt");
@@ -164,7 +196,10 @@ int main(int argc, char** argv)
     bool p2reachable[10000] = {true};
     state state = {buttons, numbuttons, p1reachable, p2reachable};
 
+    DSTOPWATCH_START(p1);
     performp1(&state, 0, 0);
+    DSTOPWATCH_END(p1);
+    DSTOPWATCH_PRINT(p1);
 
     DEBUGLOG("p1 reachable:");
     for (int i = 0; i < 1000; ++i)
@@ -179,7 +214,10 @@ int main(int argc, char** argv)
 
     print_uint64(result1);
 
-    performp2(&state, 0, 0);
+    DSTOPWATCH_START(p2);
+    performp2_mt(&state, 0, 0);
+    DSTOPWATCH_END(p2);
+    DSTOPWATCH_PRINT(p2);
 
     DEBUGLOG("p2 reachable:");
     for (int i = 0; i < 10000; ++i)
