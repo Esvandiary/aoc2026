@@ -228,7 +228,8 @@ int main(int argc, char** argv)
     print_uint64(result1);
 
     DSTOPWATCH_START(p2);
-    performp2_mt(&state, 0);
+    // performp2_mt(&state, 0);
+    performp2(&state, 0, 0);
     DSTOPWATCH_END(p2);
     DSTOPWATCH_PRINT(p2);
 
