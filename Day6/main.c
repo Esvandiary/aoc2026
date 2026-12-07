@@ -65,18 +65,16 @@ int main(int argc, char** argv)
 
     int twos[4] = {0};
     int ntwos = 0;
-    int threes[200] = {0};
     int nthrees = 0;
 
-    int maxnum = 0;
     for (int i = 1; i < 2048; ++i)
     {
         // DEBUGLOG("%d --> %d\n", i, connections[i].n);
         switch (connections[i].n)
         {
-            case 0: maxnum = i-1; goto finddone;
+            case 0: goto finddone;
             case 4: break;
-            case 3: threes[nthrees++] = i; break;
+            case 3: ++nthrees; break;
             case 2: twos[ntwos++] = i; break;
             case 1: DEBUGLOG("HUH\n"); break;
         }
@@ -221,6 +219,7 @@ finddone:
         }
     }
 
+#if defined(ENABLE_DEBUGLOG)
     DEBUGLOG("grid:\n");
     for (int y = 0; y < sl; ++y)
     {
@@ -228,6 +227,7 @@ finddone:
             DEBUGLOG("% 4d ", grid[y][x]);
         DEBUGLOG("\n");
     }
+#endif
 
     uint64_t result1 = grid[sl/2][sl/2];
 
@@ -289,12 +289,6 @@ finddone:
 
     int fx1 = (x1*xxmul + y1*yxmul + xadd);
     int fy1 = (x1*xymul + y1*yymul + yadd);
-    int fx2 = (x2*xxmul + y2*yxmul + xadd);
-    int fy2 = (x2*xymul + y2*yymul + yadd);
-    int fx3 = (x3*xxmul + y3*yxmul + xadd);
-    int fy3 = (x3*xymul + y3*yymul + yadd);
-
-    DEBUGLOG("f1 (%d,%d); f2 (%d,%d); f3 (%d,%d)\n", fx1, fy1, fx2, fy2, fx3, fy3);
 
     int offx = tx1 - fx1;
     int offy = ty1 - fy1;
